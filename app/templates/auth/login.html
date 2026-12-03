@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <section class="auth-card">
+        <div class="auth-header">
+            <h1>Sign In</h1>
+            <p>Access your Medicine Finder account or Pharmacy Admin Portal.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.login') }}" novalidate class="stacked-form">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control", placeholder="admin@test.com", autocomplete="email") }}
+                {% for error in form.email.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control", placeholder="Enter your password", autocomplete="current-password") }}
+                {% for error in form.password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-check">
+                {{ form.remember(class="form-check-input") }}
+                {{ form.remember.label(class="form-check-label") }}
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-block") }}
+        </form>
+
+        <div class="demo-credentials">
+            <strong>Demo Accounts (Phase 1 Mock):</strong>
+            <ul>
+                <li>Admin: <code>admin@test.com</code> / <code>admin123</code></li>
+                <li>User: <code>user@test.com</code> / <code>user123</code></li>
+            </ul>
+        </div>
+
+        <p class="auth-footer">
+            Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a>
+        </p>
+    </section>
+</div>
+{% endblock %}

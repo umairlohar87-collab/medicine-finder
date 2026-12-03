@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <section class="auth-card">
+        <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Register for Medicine Finder. Emails starting with <code>admin</code> receive Admin Portal access.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.register') }}" novalidate class="stacked-form">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.full_name.label(class="form-label") }}
+                {{ form.full_name(class="form-control", placeholder="Enter your full name") }}
+                {% for error in form.full_name.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control", placeholder="name@example.com", autocomplete="email") }}
+                {% for error in form.email.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control", placeholder="At least 6 characters", autocomplete="new-password") }}
+                {% for error in form.password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirm_password.label(class="form-label") }}
+                {{ form.confirm_password(class="form-control", placeholder="Re-enter password", autocomplete="new-password") }}
+                {% for error in form.confirm_password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-block") }}
+        </form>
+
+        <p class="auth-footer">
+            Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </p>
+    </section>
+</div>
+{% endblock %}

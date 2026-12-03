@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Medicine Finder{% endblock %} | Smart Pharmacy Availability</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('main.index') }}" class="brand">
+                <span class="brand-mark" aria-hidden="true">+</span>
+                <span class="brand-text">Medicine Finder</span>
+            </a>
+
+            <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="main-nav" data-nav-menu>
+                <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('medicine.search', q='panadol') }}" class="nav-link {% if request.blueprint == 'medicine' %}active{% endif %}">Browse</a>
+
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.blueprint == 'admin' %}active{% endif %}">Admin Portal</a>
+                    {% endif %}
+                    <span class="nav-user">
+                        {{ current_user.full_name }}
+                        {% if current_user.is_admin %}<span class="badge badge-role">Admin</span>{% endif %}
+                    </span>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">Login</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% if request.blueprint == 'admin' and current_user.is_authenticated and current_user.is_admin %}
+                <nav class="admin-nav" aria-label="Admin navigation">
+                    <a href="{{ url_for('admin.dashboard') }}" class="admin-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Dashboard</a>
+                    <a href="{{ url_for('admin.medicines') }}" class="admin-nav-link {% if request.endpoint == 'admin.medicines' %}active{% endif %}">Medicines</a>
+                    <a href="{{ url_for('admin.pharmacies') }}" class="admin-nav-link {% if request.endpoint == 'admin.pharmacies' %}active{% endif %}">Pharmacies</a>
+                    <a href="{{ url_for('admin.inventory') }}" class="admin-nav-link {% if request.endpoint == 'admin.inventory' %}active{% endif %}">Inventory</a>
+                    <a href="{{ url_for('admin.expiry') }}" class="admin-nav-link {% if request.endpoint == 'admin.expiry' %}active{% endif %}">Expiry Monitor</a>
+                </nav>
+            {% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" role="status" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span>{{ message }}</span>
+                                <button type="button" class="alert-close" aria-label="Dismiss message">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-brand"><strong>Medicine Finder</strong> &mdash; Real-Time Pharmacy Stock &amp; Price Comparison</p>
+            <p class="footer-note">Medical Disclaimer: Availability and alternative information is for reference only. Always consult a licensed pharmacist or doctor before changing medications.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

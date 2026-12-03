@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin - Expiry Monitor{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>Batch Expiry Monitoring</h1>
+            <p class="panel-subtitle">Sorted by earliest expiry date. Batches within 90 days are flagged for proactive stock rotation.</p>
+        </div>
+    </div>
+
+    <div class="quick-chips filter-chips">
+        <a href="{{ url_for('admin.expiry') }}" class="chip {% if status_filter == 'all' %}chip-active{% endif %}">All Batches</a>
+        <a href="{{ url_for('admin.expiry', status='Expired') }}" class="chip {% if status_filter == 'Expired' %}chip-active{% endif %}">Expired</a>
+        <a href="{{ url_for('admin.expiry', status='Expiring Soon') }}" class="chip {% if status_filter == 'Expiring Soon' %}chip-active{% endif %}">Expiring Soon (&le;90d)</a>
+        <a href="{{ url_for('admin.expiry', status='Valid') }}" class="chip {% if status_filter == 'Valid' %}chip-active{% endif %}">Valid</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Pharmacy</th>
+                    <th>Batch No.</th>
+                    <th>Stock Qty</th>
+                    <th>Expiry Date</th>
+                    <th>Days Remaining</th>
+                    <th>Expiry Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in expiry_rows %}
+                <tr>
+                    <td>
+                        <strong>{{ row.medicine.brand_name }}</strong>
+                        <div class="cell-sub">{{ row.medicine.generic_name }} &middot; {{ row.medicine.strength }}</div>
+                    </td>
+                    <td>{{ row.pharmacy.name }}</td>
+                    <td><code>{{ row.batch_no }}</code></td>
+                    <td>{{ row.quantity }}</td>
+                    <td>{{ row.expiry_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if row.days_remaining < 0 %}
+                            <span class="text-danger">Expired {{ row.days_remaining|abs }}d ago</span>
+                        {% else %}
+                            {{ row.days_remaining }} days
+                        {% endif %}
+                    </td>
+                    <td><span class="badge {{ row.expiry_badge }}">{{ row.expiry_status }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-cell">No batches match this expiry filter.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

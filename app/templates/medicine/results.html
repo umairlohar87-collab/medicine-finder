@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>Medicine Search</h1>
+            {% if query %}
+                <p class="panel-subtitle">Showing results for <strong>"{{ query }}"</strong> ({{ results|length }} found)</p>
+            {% else %}
+                <p class="panel-subtitle">Enter a brand name, generic ingredient, or category below.</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline btn-sm">Back to Home</a>
+    </div>
+
+    <form action="{{ url_for('medicine.search') }}" method="get" class="search-form search-form-compact">
+        <label for="results-search-input" class="sr-only">Search medicines</label>
+        <input
+            id="results-search-input"
+            type="search"
+            name="q"
+            value="{{ query }}"
+            class="search-input"
+            placeholder="Search by brand or generic name (e.g., Panadol, Paracetamol)..."
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    {% if notice %}
+        <div class="notice-box" role="status">
+            <h2>{{ notice }}</h2>
+            <p>Try searching by brand name (<code>Panadol</code>, <code>Augmentin</code>, <code>Brufen</code>) or generic name (<code>Paracetamol</code>, <code>Ibuprofen</code>, <code>Metformin</code>).</p>
+            <div class="quick-chips">
+                <a href="{{ url_for('medicine.search', q='panadol') }}" class="chip">Panadol</a>
+                <a href="{{ url_for('medicine.search', q='para') }}" class="chip">Paracetamol (para)</a>
+                <a href="{{ url_for('medicine.search', q='brufen') }}" class="chip">Brufen</a>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if results %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Brand Name</th>
+                        <th>Generic Name</th>
+                        <th>Category</th>
+                        <th>Form &amp; Strength</th>
+                        <th>Price Range</th>
+                        <th>Stock Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in results %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('medicine.detail', medicine_id=med.id) }}" class="table-link">
+                                <strong>{{ med.brand_name }}</strong>
+                            </a>
+                            {% if med.prescription_required %}
+                                <span class="badge badge-rx">Rx</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ med.generic_name }}</td>
+                        <td>{{ med.category }}</td>
+                        <td>{{ med.dosage_form }} &middot; {{ med.strength }}</td>
+                        <td>PKR {{ "%.0f"|format(med.min_price) }} &ndash; {{ "%.0f"|format(med.max_price) }}</td>
+                        <td>
+                            <span class="badge {{ med.stock_badge }}">{{ med.overall_status }}</span>
+                            <span class="muted-small">({{ med.available_pharmacies }}/{{ med.total_pharmacies }})</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('medicine.detail', medicine_id=med.id) }}" class="btn btn-primary btn-sm">Compare Pharmacies</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

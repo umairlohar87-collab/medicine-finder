@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Admin - Pharmacies{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>Partner Pharmacies</h1>
+            <p class="panel-subtitle">Registered pharmacy branches and live inventory coverage ({{ pharmacies|length }} active).</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Pharmacy Name</th>
+                    <th>Address &amp; City</th>
+                    <th>Phone</th>
+                    <th>Hours</th>
+                    <th>License No.</th>
+                    <th>Inventory Coverage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pharm in pharmacies %}
+                <tr>
+                    <td>#{{ pharm.id }}</td>
+                    <td><strong>{{ pharm.name }}</strong></td>
+                    <td>{{ pharm.address }}, {{ pharm.city }}</td>
+                    <td>{{ pharm.phone }}</td>
+                    <td>{{ pharm.opening_hours }}</td>
+                    <td><code>{{ pharm.license_no }}</code></td>
+                    <td>
+                        <span class="badge badge-available">{{ pharm.in_stock_items }}/{{ pharm.total_items }} In Stock</span>
+                        {% if pharm.alert_items > 0 %}
+                            <span class="badge badge-low">{{ pharm.alert_items }} Alerts</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

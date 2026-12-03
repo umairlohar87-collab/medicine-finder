@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found (404){% endblock %}
+
+{% block content %}
+<section class="error-card">
+    <span class="error-code">404</span>
+    <h1>Page Not Found</h1>
+    <p>The page or medicine record you requested could not be found.</p>
+    <div class="error-actions">
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return Home</a>
+        <a href="{{ url_for('medicine.search', q='panadol') }}" class="btn btn-outline">Search Medicines</a>
+    </div>
+</section>
+{% endblock %}

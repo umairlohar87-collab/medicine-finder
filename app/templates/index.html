@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div class="hero-content">
+        <span class="eyebrow">Real-Time Pharmacy Availability</span>
+        <h1>Find the right medicine at a nearby pharmacy</h1>
+        <p class="hero-subtitle">
+            Search by brand name, generic active ingredient, or therapeutic category to compare stock status, prices, and expiry dates across local pharmacies.
+        </p>
+
+        <form action="{{ url_for('medicine.search') }}" method="get" class="search-form">
+            <label for="home-search-input" class="sr-only">Search medicines</label>
+            <input
+                id="home-search-input"
+                type="search"
+                name="q"
+                class="search-input"
+                placeholder="Search by brand or generic name (e.g., Panadol, Paracetamol, Brufen)..."
+                autocomplete="off"
+            >
+            <button type="submit" class="btn btn-primary btn-lg">Search Medicine</button>
+        </form>
+
+        <div class="quick-chips">
+            <span class="chip-label">Popular searches:</span>
+            <a href="{{ url_for('medicine.search', q='panadol') }}" class="chip">Panadol</a>
+            <a href="{{ url_for('medicine.search', q='para') }}" class="chip">Paracetamol</a>
+            <a href="{{ url_for('medicine.search', q='augmentin') }}" class="chip">Augmentin</a>
+            <a href="{{ url_for('medicine.search', q='brufen') }}" class="chip">Brufen</a>
+            <a href="{{ url_for('medicine.search', q='glucophage') }}" class="chip">Glucophage</a>
+        </div>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Catalog overview">
+    <article class="stat-card">
+        <span class="stat-label">Tracked Medicines</span>
+        <strong class="stat-value">{{ stats.total_medicines }}</strong>
+        <span class="stat-meta">Verified brand &amp; generic entries</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Partner Pharmacies</span>
+        <strong class="stat-value">{{ stats.total_pharmacies }}</strong>
+        <span class="stat-meta">Active local dispensaries</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">In-Stock Listings</span>
+        <strong class="stat-value text-success">{{ stats.available_items }}</strong>
+        <span class="stat-meta">Out of {{ stats.total_inventory }} tracked rows</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Stock Alerts</span>
+        <strong class="stat-value text-warning">{{ stats.low_or_out_stock }}</strong>
+        <span class="stat-meta">Low or out-of-stock locations</span>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Available Medicines Directory</h2>
+            <p class="panel-subtitle">Click any medicine to compare prices, stock levels, and expiry dates across all pharmacies.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Brand Name</th>
+                    <th>Generic Ingredient</th>
+                    <th>Category</th>
+                    <th>Strength / Form</th>
+                    <th>Price Range</th>
+                    <th>Availability</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for med in featured_medicines %}
+                <tr>
+                    <td>
+                        <strong>{{ med.brand_name }}</strong>
+                        {% if med.prescription_required %}
+                            <span class="badge badge-rx">Rx</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ med.generic_name }}</td>
+                    <td>{{ med.category }}</td>
+                    <td>{{ med.strength }} &middot; {{ med.dosage_form }}</td>
+                    <td>PKR {{ "%.0f"|format(med.min_price) }} &ndash; {{ "%.0f"|format(med.max_price) }}</td>
+                    <td>
+                        <span class="badge {{ med.stock_badge }}">{{ med.overall_status }}</span>
+                        <span class="muted-small">({{ med.available_pharmacies }}/{{ med.total_pharmacies }} pharmacies)</span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('medicine.detail', medicine_id=med.id) }}" class="btn btn-outline btn-sm">Compare</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

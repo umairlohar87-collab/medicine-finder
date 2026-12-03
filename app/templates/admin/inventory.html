@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Admin - Inventory{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>Inventory Management</h1>
+            <p class="panel-subtitle">Stock status, batch pricing, and quick session updates across all pharmacies ({{ inventory_rows|length }} rows shown).</p>
+        </div>
+    </div>
+
+    <form method="get" action="{{ url_for('admin.inventory') }}" class="filter-bar">
+        <div class="filter-group">
+            <label for="status-filter" class="form-label">Stock Status</label>
+            <select id="status-filter" name="status" class="form-control">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+                <option value="Available" {% if status_filter == 'Available' %}selected{% endif %}>Available</option>
+                <option value="Low Stock" {% if status_filter == 'Low Stock' %}selected{% endif %}>Low Stock</option>
+                <option value="Out of Stock" {% if status_filter == 'Out of Stock' %}selected{% endif %}>Out of Stock</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="pharmacy-filter" class="form-label">Pharmacy</label>
+            <select id="pharmacy-filter" name="pharmacy_id" class="form-control">
+                <option value="">All Pharmacies</option>
+                {% for pharm in pharmacies %}
+                    <option value="{{ pharm.id }}" {% if pharmacy_filter == pharm.id %}selected{% endif %}>{{ pharm.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+            <a href="{{ url_for('admin.inventory') }}" class="btn btn-outline btn-sm">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Pharmacy</th>
+                    <th>Batch</th>
+                    <th>Quantity</th>
+                    <th>Price (PKR)</th>
+                    <th>Stock Status</th>
+                    <th>Last Updated</th>
+                    <th>Quick Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in inventory_rows %}
+                <tr>
+                    <td>
+                        <strong>{{ row.medicine.brand_name }}</strong>
+                        <div class="cell-sub">{{ row.medicine.generic_name }} &middot; {{ row.medicine.strength }}</div>
+                    </td>
+                    <td>{{ row.pharmacy.name }}</td>
+                    <td><code>{{ row.batch_no }}</code></td>
+                    <td><strong>{{ row.quantity }}</strong></td>
+                    <td>PKR {{ "%.2f"|format(row.price) }}</td>
+                    <td><span class="badge {{ row.stock_badge }}">{{ row.stock_status }}</span></td>
+                    <td class="cell-sub">{{ row.last_updated }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.inventory') }}" class="inline-edit-form">
+                            <input type="hidden" name="inventory_id" value="{{ row.id }}">
+                            <input type="number" name="quantity" value="{{ row.quantity }}" min="0" class="input-mini" aria-label="Quantity for {{ row.medicine.brand_name }}">
+                            <input type="number" name="price" value="{{ '%.2f'|format(row.price) }}" min="0" step="0.5" class="input-mini input-price" aria-label="Price for {{ row.medicine.brand_name }}">
+                            <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-cell">No inventory rows match the selected filters.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

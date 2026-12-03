@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Pharmacy Operations Dashboard</h1>
+        <p class="panel-subtitle">Real-time overview of medicines, partner pharmacies, inventory health, and batch expirations.</p>
+    </div>
+</div>
+
+<section class="stats-grid stats-grid-5" aria-label="Admin KPIs">
+    <article class="stat-card">
+        <span class="stat-label">Total Medicines</span>
+        <strong class="stat-value">{{ stats.total_medicines }}</strong>
+        <a href="{{ url_for('admin.medicines') }}" class="stat-link">Manage catalog &rarr;</a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Total Pharmacies</span>
+        <strong class="stat-value">{{ stats.total_pharmacies }}</strong>
+        <a href="{{ url_for('admin.pharmacies') }}" class="stat-link">View pharmacies &rarr;</a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Inventory Rows</span>
+        <strong class="stat-value">{{ stats.total_inventory }}</strong>
+        <a href="{{ url_for('admin.inventory') }}" class="stat-link">Open inventory &rarr;</a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Low / Out of Stock</span>
+        <strong class="stat-value text-warning">{{ stats.low_or_out_stock }}</strong>
+        <a href="{{ url_for('admin.inventory', status='Low Stock') }}" class="stat-link">Inspect alerts &rarr;</a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Expiring Soon / Expired</span>
+        <strong class="stat-value text-danger">{{ stats.expiring_soon }}</strong>
+        <a href="{{ url_for('admin.expiry') }}" class="stat-link">Expiry monitor &rarr;</a>
+    </article>
+</section>
+
+<div class="dashboard-split">
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Stock Alerts</h2>
+                <p class="panel-subtitle">Items currently Low Stock (&le;10) or Out of Stock.</p>
+            </div>
+            <a href="{{ url_for('admin.inventory') }}" class="btn btn-outline btn-sm">All Inventory</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Pharmacy</th>
+                        <th>Qty</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in low_stock_alerts %}
+                    <tr>
+                        <td><strong>{{ row.medicine.brand_name }}</strong> <span class="muted-small">({{ row.medicine.strength }})</span></td>
+                        <td>{{ row.pharmacy.name }}</td>
+                        <td>{{ row.quantity }}</td>
+                        <td><span class="badge {{ row.stock_badge }}">{{ row.stock_status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Expiry Watchlist</h2>
+                <p class="panel-subtitle">Batches expired or expiring within 90 days.</p>
+            </div>
+            <a href="{{ url_for('admin.expiry') }}" class="btn btn-outline btn-sm">Full Report</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Medicine / Batch</th>
+                        <th>Pharmacy</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in expiring_alerts %}
+                    <tr>
+                        <td>
+                            <strong>{{ row.medicine.brand_name }}</strong>
+                            <div class="cell-sub">Batch {{ row.batch_no }}</div>
+                        </td>
+                        <td>{{ row.pharmacy.name }}</td>
+                        <td>{{ row.expiry_date.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="badge {{ row.expiry_badge }}">{{ row.expiry_status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

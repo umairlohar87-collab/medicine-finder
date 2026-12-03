@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Admin - Medicines{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>Medicines Catalog</h1>
+            <p class="panel-subtitle">Master list of tracked brand and generic medicines ({{ medicines|length }} total).</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Brand Name</th>
+                    <th>Generic Ingredient</th>
+                    <th>Category</th>
+                    <th>Form &amp; Strength</th>
+                    <th>Manufacturer</th>
+                    <th>Type</th>
+                    <th>Stock Summary</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for med in medicines %}
+                <tr>
+                    <td>#{{ med.id }}</td>
+                    <td>
+                        <a href="{{ url_for('medicine.detail', medicine_id=med.id) }}" class="table-link">
+                            <strong>{{ med.brand_name }}</strong>
+                        </a>
+                    </td>
+                    <td>{{ med.generic_name }}</td>
+                    <td>{{ med.category }}</td>
+                    <td>{{ med.dosage_form }} &middot; {{ med.strength }}</td>
+                    <td>{{ med.manufacturer }}</td>
+                    <td>
+                        {% if med.prescription_required %}
+                            <span class="badge badge-rx">Rx</span>
+                        {% else %}
+                            <span class="badge badge-otc">OTC</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {{ med.stock_badge }}">{{ med.overall_status }}</span>
+                        <span class="muted-small">({{ med.available_pharmacies }}/{{ med.total_pharmacies }})</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Add Medicine (Mock FR-09)</h2>
+            <p class="panel-subtitle">Adds a medicine in memory for the current server session.</p>
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('admin.medicines') }}" class="grid-form">
+        <div class="form-group">
+            <label for="brand_name" class="form-label">Brand Name *</label>
+            <input id="brand_name" name="brand_name" type="text" class="form-control" placeholder="e.g., Zyrtec" required>
+        </div>
+        <div class="form-group">
+            <label for="generic_name" class="form-label">Generic Ingredient *</label>
+            <input id="generic_name" name="generic_name" type="text" class="form-control" placeholder="e.g., Cetirizine" required>
+        </div>
+        <div class="form-group">
+            <label for="category" class="form-label">Category *</label>
+            <input id="category" name="category" type="text" class="form-control" placeholder="e.g., Antihistamine" required>
+        </div>
+        <div class="form-group">
+            <label for="dosage_form" class="form-label">Dosage Form</label>
+            <input id="dosage_form" name="dosage_form" type="text" class="form-control" value="Tablet">
+        </div>
+        <div class="form-group">
+            <label for="strength" class="form-label">Strength</label>
+            <input id="strength" name="strength" type="text" class="form-control" placeholder="e.g., 10 mg">
+        </div>
+        <div class="form-group">
+            <label for="manufacturer" class="form-label">Manufacturer</label>
+            <input id="manufacturer" name="manufacturer" type="text" class="form-control" placeholder="e.g., UCB Pharma">
+        </div>
+        <div class="form-group form-check-inline">
+            <label class="form-check">
+                <input type="checkbox" name="prescription_required" class="form-check-input">
+                <span>Prescription Required (Rx)</span>
+            </label>
+            <button type="submit" class="btn btn-primary">Add Medicine</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

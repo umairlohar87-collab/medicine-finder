@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.brand_name }} ({{ medicine.generic_name }}){% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('main.index') }}">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ url_for('medicine.search', q=medicine.brand_name) }}">Search</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ medicine.brand_name }}</span>
+</nav>
+
+<section class="detail-hero">
+    <div class="detail-title-row">
+        <div>
+            <span class="eyebrow">{{ medicine.category }}</span>
+            <h1>{{ medicine.brand_name }} <span class="muted-heading">{{ medicine.strength }}</span></h1>
+            <p class="generic-subtitle">Generic Active Ingredient: <strong>{{ medicine.generic_name }}</strong></p>
+        </div>
+        <div class="detail-badges">
+            <span class="badge {{ medicine.stock_badge }}">{{ medicine.overall_status }}</span>
+            {% if medicine.prescription_required %}
+                <span class="badge badge-rx">Prescription Required (Rx)</span>
+            {% else %}
+                <span class="badge badge-otc">Over-the-Counter (OTC)</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="detail-description">{{ medicine.description }}</p>
+
+    <div class="meta-pills">
+        <div class="meta-pill"><span>Dosage Form:</span> <strong>{{ medicine.dosage_form }}</strong></div>
+        <div class="meta-pill"><span>Manufacturer:</span> <strong>{{ medicine.manufacturer }}</strong></div>
+        <div class="meta-pill"><span>Available At:</span> <strong>{{ medicine.available_pharmacies }} of {{ medicine.total_pharmacies }} pharmacies</strong></div>
+        <div class="meta-pill"><span>Price Range:</span> <strong>PKR {{ "%.2f"|format(medicine.min_price) }} &ndash; {{ "%.2f"|format(medicine.max_price) }}</strong></div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Pharmacy Availability &amp; Price Comparison</h2>
+            <p class="panel-subtitle">Sorted with in-stock pharmacies and lowest prices first.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Pharmacy Details</th>
+                    <th>Hours &amp; Contact</th>
+                    <th>Price (PKR)</th>
+                    <th>Stock Status</th>
+                    <th>Batch &amp; Expiry</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in comparison %}
+                <tr class="{% if row.quantity == 0 %}row-muted{% endif %}">
+                    <td>
+                        <strong>{{ row.pharmacy.name }}</strong>
+                        <div class="cell-sub">{{ row.pharmacy.address }}, {{ row.pharmacy.city }} ({{ row.pharmacy.distance_km }} km)</div>
+                    </td>
+                    <td>
+                        <div>{{ row.pharmacy.opening_hours }}</div>
+                        <div class="cell-sub">{{ row.pharmacy.phone }}</div>
+                    </td>
+                    <td>
+                        <strong class="price-tag">PKR {{ "%.2f"|format(row.price) }}</strong>
+                    </td>
+                    <td>
+                        <span class="badge {{ row.stock_badge }}">{{ row.stock_status }}</span>
+                        <div class="cell-sub">{{ row.quantity }} packs in stock</div>
+                    </td>
+                    <td>
+                        <div>{{ row.expiry_date.strftime('%Y-%m-%d') }}</div>
+                        <div class="cell-sub">
+                            Batch {{ row.batch_no }} &middot;
+                            <span class="badge badge-sm {{ row.expiry_badge }}">{{ row.expiry_status }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="cell-sub">{{ row.last_updated }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel alternatives-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Therapeutic Alternatives</h2>
+            <p class="panel-subtitle">Medicines in the same therapeutic class available in our catalog.</p>
+        </div>
+    </div>
+
+    <div class="safety-notice" role="note">
+        <strong>Medical Safety Notice (&sect;NFR-08):</strong>
+        Alternative medicines listed below are provided for informational comparison only and may differ in active ingredients, dosage, contraindications, or side-effect profiles. Always consult a licensed physician or pharmacist before substituting any prescribed or over-the-counter medication.
+    </div>
+
+    {% if alternatives %}
+        <div class="alternatives-grid">
+            {% for alt in alternatives %}
+            <article class="alt-card">
+                <div class="alt-card-top">
+                    <div>
+                        <h3>{{ alt.brand_name }} {{ alt.strength }}</h3>
+                        <p class="cell-sub">Generic: {{ alt.generic_name }}</p>
+                    </div>
+                    <span class="badge {{ alt.stock_badge }}">{{ alt.overall_status }}</span>
+                </div>
+                <p class="alt-meta">{{ alt.category }} &middot; From PKR {{ "%.0f"|format(alt.min_price) }}</p>
+                <a href="{{ url_for('medicine.detail', medicine_id=alt.id) }}" class="btn btn-outline btn-sm">View Comparison</a>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted-small">No direct alternatives are currently listed in the mock catalog for this medicine. Please consult a pharmacist for generic equivalents.</p>
+    {% endif %}
+</section>
+{% endblock %}
