@@ -4,10 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Medicine Finder{% endblock %} | Smart Pharmacy Availability</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("mf-theme");
+                if (saved === "dark" || saved === "light") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                } else {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (_err) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="site-header">
+    <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
+    <div class="ambient-canvas" aria-hidden="true">
+        <span class="ambient-orb orb-mint"></span>
+        <span class="ambient-orb orb-sky"></span>
+        <span class="ambient-orb orb-lavender"></span>
+    </div>
+
+    <header class="site-header" data-site-header>
         <div class="container header-inner">
             <a href="{{ url_for('main.index') }}" class="brand">
                 <span class="brand-mark" aria-hidden="true">+</span>
@@ -37,6 +61,12 @@
                     <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">Login</a>
                     <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
                 {% endif %}
+
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch color theme" title="Toggle Light / Dark theme">
+                    <span class="theme-icon theme-icon-sun" aria-hidden="true">&#9728;</span>
+                    <span class="theme-icon theme-icon-moon" aria-hidden="true">&#9790;</span>
+                    <span class="theme-label" data-theme-label>Dark</span>
+                </button>
             </nav>
         </div>
     </header>
@@ -76,6 +106,10 @@
             <p class="footer-note">Medical Disclaimer: Availability and alternative information is for reference only. Always consult a licensed pharmacist or doctor before changing medications.</p>
         </div>
     </footer>
+
+    <button class="scroll-top-btn" type="button" aria-label="Scroll back to top" data-scroll-top>
+        <span aria-hidden="true">&uarr;</span>
+    </button>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>

@@ -3,8 +3,14 @@
 
 {% block content %}
 <section class="hero-card">
+    <div class="hero-ornament hero-ornament-1" aria-hidden="true"></div>
+    <div class="hero-ornament hero-ornament-2" aria-hidden="true"></div>
+
     <div class="hero-content">
-        <span class="eyebrow">Real-Time Pharmacy Availability</span>
+        <span class="eyebrow eyebrow-live">
+            <span class="live-dot" aria-hidden="true"></span>
+            Real-Time Pharmacy Availability
+        </span>
         <h1>Find the right medicine at a nearby pharmacy</h1>
         <p class="hero-subtitle">
             Search by brand name, generic active ingredient, or therapeutic category to compare stock status, prices, and expiry dates across local pharmacies.
@@ -37,22 +43,22 @@
 <section class="stats-grid" aria-label="Catalog overview">
     <article class="stat-card">
         <span class="stat-label">Tracked Medicines</span>
-        <strong class="stat-value">{{ stats.total_medicines }}</strong>
+        <strong class="stat-value" data-count-up>{{ stats.total_medicines }}</strong>
         <span class="stat-meta">Verified brand &amp; generic entries</span>
     </article>
     <article class="stat-card">
         <span class="stat-label">Partner Pharmacies</span>
-        <strong class="stat-value">{{ stats.total_pharmacies }}</strong>
+        <strong class="stat-value" data-count-up>{{ stats.total_pharmacies }}</strong>
         <span class="stat-meta">Active local dispensaries</span>
     </article>
     <article class="stat-card">
         <span class="stat-label">In-Stock Listings</span>
-        <strong class="stat-value text-success">{{ stats.available_items }}</strong>
+        <strong class="stat-value text-success" data-count-up>{{ stats.available_items }}</strong>
         <span class="stat-meta">Out of {{ stats.total_inventory }} tracked rows</span>
     </article>
     <article class="stat-card">
         <span class="stat-label">Stock Alerts</span>
-        <strong class="stat-value text-warning">{{ stats.low_or_out_stock }}</strong>
+        <strong class="stat-value text-warning" data-count-up>{{ stats.low_or_out_stock }}</strong>
         <span class="stat-meta">Low or out-of-stock locations</span>
     </article>
 </section>
@@ -63,10 +69,24 @@
             <h2>Available Medicines Directory</h2>
             <p class="panel-subtitle">Click any medicine to compare prices, stock levels, and expiry dates across all pharmacies.</p>
         </div>
+
+        <div class="panel-toolbar">
+            <label for="directory-quick-filter" class="sr-only">Filter directory rows</label>
+            <input
+                id="directory-quick-filter"
+                type="search"
+                class="toolbar-input"
+                placeholder="Quick filter table..."
+                data-table-filter="#home-directory-table"
+            >
+            <button type="button" class="btn btn-outline btn-sm" data-density-toggle="#home-directory-table" aria-pressed="false">
+                Compact View
+            </button>
+        </div>
     </div>
 
     <div class="table-responsive">
-        <table class="data-table">
+        <table id="home-directory-table" class="data-table">
             <thead>
                 <tr>
                     <th>Brand Name</th>
