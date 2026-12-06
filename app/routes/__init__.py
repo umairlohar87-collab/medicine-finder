@@ -1,16 +1,15 @@
-"""Blueprint registration for Medicine Finder routes."""
+"""Blueprint registration for Medicine Availability Finder."""
 
 from flask import Flask
 
 
 def register_blueprints(app: Flask) -> None:
     """Attach all route blueprints to the Flask application."""
-    from app.routes.admin import admin_bp
-    from app.routes.auth import auth_bp
-    from app.routes.main import main_bp
-    from app.routes.medicine import medicine_bp
+    from app.routes.admin_routes import admin_bp
+    from app.routes.auth_routes import auth_bp
+    from app.routes.customer_routes import main_bp, medicine_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(medicine_bp)
-    app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp, url_prefix="/admin")

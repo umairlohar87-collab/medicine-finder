@@ -44,4 +44,39 @@
         </table>
     </div>
 </section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Add Partner Pharmacy</h2>
+            <p class="panel-subtitle">Register a new pharmacy branch in the MySQL database.</p>
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('admin.pharmacies') }}" class="grid-form">
+        <div class="form-group">
+            <label for="pharmacy_name" class="form-label">Pharmacy Name *</label>
+            <input id="pharmacy_name" name="pharmacy_name" type="text" class="form-control" placeholder="e.g., HealthFirst Pharmacy" required>
+        </div>
+        <div class="form-group">
+            <label for="address" class="form-label">Address *</label>
+            <input id="address" name="address" type="text" class="form-control" placeholder="Street & Block" required>
+        </div>
+        <div class="form-group">
+            <label for="area" class="form-label">Area / City *</label>
+            <input id="area" name="area" type="text" class="form-control" placeholder="e.g., Lahore" required>
+        </div>
+        <div class="form-group">
+            <label for="phone" class="form-label">Phone *</label>
+            <input id="phone" name="phone" type="text" class="form-control" placeholder="+92-42-..." required>
+        </div>
+        <div class="form-group">
+            <label for="opening_hours" class="form-label">Opening Hours</label>
+            <input id="opening_hours" name="opening_hours" type="text" class="form-control" value="09:00 AM - 10:00 PM">
+        </div>
+        <div class="form-group form-check-inline">
+            <button type="submit" class="btn btn-primary">Add Pharmacy</button>
+        </div>
+    </form>
+</section>
 {% endblock %}

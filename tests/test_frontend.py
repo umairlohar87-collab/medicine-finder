@@ -1,17 +1,4 @@
-"""Automated verification tests covering Step 7 URL matrix and role guards."""
-
-import pytest
-
-from app import create_app
-from app.config import TestingConfig
-
-
-@pytest.fixture
-def client():
-    """Create a Flask test client with CSRF disabled for form tests."""
-    app = create_app(TestingConfig)
-    with app.test_client() as test_client:
-        yield test_client
+"""Automated verification tests covering frontend routes and role guards."""
 
 
 def login(client, email: str, password: str):
@@ -30,23 +17,25 @@ def test_home_page(client):
     assert "Medicine Finder" in body
     assert "Tracked Medicines" in body
     assert "Partner Pharmacies" in body
+    assert "Blokium" in body
 
 
-def test_search_panadol_single_result(client):
-    resp = client.get("/search?q=panadol")
+def test_search_blokium_single_result(client):
+    resp = client.get("/search?q=blokium")
     assert resp.status_code == 200
     body = resp.get_data(as_text=True)
     assert "(1 found)" in body
-    assert "Panadol" in body
-    assert "Augmentin" not in body
+    assert "Blokium" in body
+    assert "Atenolol" in body
 
 
-def test_search_generic_para_matches_panadol(client):
-    resp = client.get("/search?q=para")
+def test_search_generic_atenolol_matches_three_brands(client):
+    resp = client.get("/search?q=atenolol")
     assert resp.status_code == 200
     body = resp.get_data(as_text=True)
-    assert "Panadol" in body
-    assert "Paracetamol" in body
+    assert "Blokium" in body
+    assert "Tenormin" in body
+    assert "Cardiobloc" in body
 
 
 def test_search_empty_query_notice(client):
@@ -65,14 +54,10 @@ def test_medicine_detail_comparison_and_alternatives(client):
     resp = client.get("/medicine/1")
     assert resp.status_code == 200
     body = resp.get_data(as_text=True)
-    assert "Panadol" in body
-    assert "CityCare Pharmacy" in body
-    assert "MedPlus Health Mart" in body
-    assert "GreenCross Chemist" in body
+    assert "Blokium" in body
+    assert "RAO Medicose" in body
     assert "Available" in body
-    assert "Low Stock" in body
-    assert "Out of Stock" in body
-    assert "Brufen" in body
+    assert "Tenormin" in body
     assert "Medical Safety Notice" in body
 
 
@@ -86,12 +71,10 @@ def test_auth_pages_and_admin_login_redirect(client):
 
 
 def test_admin_pages_require_admin_role(client):
-    # Unauthenticated redirects to login
     anon_resp = client.get("/admin/dashboard", follow_redirects=False)
     assert anon_resp.status_code == 302
-    assert "/auth/login" in anon_resp.headers["Location"]
+    assert "/login" in anon_resp.headers["Location"]
 
-    # Standard user cannot access admin dashboard
     login(client, "user@test.com", "user123")
     user_resp = client.get("/admin/dashboard", follow_redirects=False)
     assert user_resp.status_code == 302
@@ -107,15 +90,16 @@ def test_all_admin_pages_render_when_logged_in_as_admin(client):
         "/admin/pharmacies",
         "/admin/inventory",
         "/admin/expiry",
+        "/admin/expiry-alerts",
     ):
         resp = client.get(path)
         assert resp.status_code == 200, f"Expected 200 for {path}"
 
     inv_body = client.get("/admin/inventory").get_data(as_text=True)
-    assert "15 rows shown" in inv_body
-    assert "Available" in inv_body
-    assert "Low Stock" in inv_body
-    assert "Out of Stock" in inv_body
+    assert "146 rows shown" in inv_body
+    assert "RAO Medicose" in inv_body
+    assert "RAO Shahzaib Medical" in inv_body
+    assert "RAO MEDICAL AND COSMETIC" in inv_body
 
 
 def test_register_new_user_and_404_page(client):
@@ -130,7 +114,7 @@ def test_register_new_user_and_404_page(client):
         follow_redirects=False,
     )
     assert reg_resp.status_code == 302
-    assert reg_resp.headers["Location"].endswith("/auth/login")
+    assert reg_resp.headers["Location"].endswith("/login")
 
     not_found = client.get("/nonsense")
     assert not_found.status_code == 404

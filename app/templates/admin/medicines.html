@@ -22,11 +22,12 @@
                     <th>Manufacturer</th>
                     <th>Type</th>
                     <th>Stock Summary</th>
+                    <th>Status &amp; Action</th>
                 </tr>
             </thead>
             <tbody>
                 {% for med in medicines %}
-                <tr>
+                <tr class="{% if not med.is_active %}row-muted{% endif %}">
                     <td>#{{ med.id }}</td>
                     <td>
                         <a href="{{ url_for('medicine.detail', medicine_id=med.id) }}" class="table-link">
@@ -48,6 +49,17 @@
                         <span class="badge {{ med.stock_badge }}">{{ med.overall_status }}</span>
                         <span class="muted-small">({{ med.available_pharmacies }}/{{ med.total_pharmacies }})</span>
                     </td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.edit_medicine', medicine_id=med.id) }}" class="inline-edit-form">
+                            {% if med.is_active %}
+                                <input type="hidden" name="action" value="deactivate">
+                                <button type="submit" class="btn btn-outline btn-sm">Deactivate</button>
+                            {% else %}
+                                <input type="hidden" name="action" value="activate">
+                                <button type="submit" class="btn btn-primary btn-sm">Activate</button>
+                            {% endif %}
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -58,8 +70,8 @@
 <section class="panel">
     <div class="panel-header">
         <div>
-            <h2>Add Medicine (Mock FR-09)</h2>
-            <p class="panel-subtitle">Adds a medicine in memory for the current server session.</p>
+            <h2>Add Medicine</h2>
+            <p class="panel-subtitle">Persist a new medicine record to the MySQL catalog.</p>
         </div>
     </div>
 

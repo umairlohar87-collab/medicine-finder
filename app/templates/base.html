@@ -46,7 +46,7 @@
 
             <nav class="main-nav" data-nav-menu>
                 <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
-                <a href="{{ url_for('medicine.search', q='panadol') }}" class="nav-link {% if request.blueprint == 'medicine' %}active{% endif %}">Browse</a>
+                <a href="{{ url_for('medicine.search', q='atenolol') }}" class="nav-link {% if request.blueprint == 'medicine' %}active{% endif %}">Browse</a>
 
                 {% if current_user.is_authenticated %}
                     {% if current_user.is_admin %}

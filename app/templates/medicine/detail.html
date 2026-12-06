@@ -70,10 +70,11 @@
                     </td>
                     <td>
                         <strong class="price-tag">PKR {{ "%.2f"|format(row.price) }}</strong>
+                        {% if row.pack_size %}<div class="cell-sub">{{ row.pack_size }}</div>{% endif %}
                     </td>
                     <td>
                         <span class="badge {{ row.stock_badge }}">{{ row.stock_status }}</span>
-                        <div class="cell-sub">{{ row.quantity }} packs in stock</div>
+                        <div class="cell-sub">{{ row.quantity }} packs in stock{% if row.shelf_location %} &middot; {{ row.shelf_location }}{% endif %}</div>
                     </td>
                     <td>
                         <div>{{ row.expiry_date.strftime('%Y-%m-%d') }}</div>
@@ -102,7 +103,7 @@
 
     <div class="safety-notice" role="note">
         <strong>Medical Safety Notice (&sect;NFR-08):</strong>
-        Alternative medicines listed below are provided for informational comparison only and may differ in active ingredients, dosage, contraindications, or side-effect profiles. Always consult a licensed physician or pharmacist before substituting any prescribed or over-the-counter medication.
+        {{ safety_disclaimer or "Alternative medicines listed below are provided for informational comparison only. Substitution must be confirmed by a qualified healthcare professional before use." }}
     </div>
 
     {% if alternatives %}
@@ -116,13 +117,18 @@
                     </div>
                     <span class="badge {{ alt.stock_badge }}">{{ alt.overall_status }}</span>
                 </div>
-                <p class="alt-meta">{{ alt.category }} &middot; From PKR {{ "%.0f"|format(alt.min_price) }}</p>
-                <a href="{{ url_for('medicine.detail', medicine_id=alt.id) }}" class="btn btn-outline btn-sm">View Comparison</a>
+                <p class="alt-meta">{{ alt.category }}{% if alt.min_price %} &middot; From PKR {{ "%.0f"|format(alt.min_price) }}{% endif %}</p>
+                {% if alt.approval_note %}
+                    <p class="cell-sub">{{ alt.approval_note }} <br><em>Verified by: {{ alt.source_or_verified_by }}</em></p>
+                {% endif %}
+                {% if alt.id %}
+                    <a href="{{ url_for('medicine.detail', medicine_id=alt.id) }}" class="btn btn-outline btn-sm">View Comparison</a>
+                {% endif %}
             </article>
             {% endfor %}
         </div>
     {% else %}
-        <p class="muted-small">No direct alternatives are currently listed in the mock catalog for this medicine. Please consult a pharmacist for generic equivalents.</p>
+        <p class="muted-small">No direct alternatives are currently listed in the catalog for this medicine. Please consult a pharmacist for generic equivalents.</p>
     {% endif %}
 </section>
 {% endblock %}

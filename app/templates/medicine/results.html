@@ -23,7 +23,7 @@
             name="q"
             value="{{ query }}"
             class="search-input"
-            placeholder="Search by brand or generic name (e.g., Panadol, Paracetamol)..."
+            placeholder="Search by brand or generic name (e.g., Blokium, Atenolol, Risek)..."
         >
         <button type="submit" class="btn btn-primary">Search</button>
     </form>
@@ -31,11 +31,11 @@
     {% if notice %}
         <div class="notice-box" role="status">
             <h2>{{ notice }}</h2>
-            <p>Try searching by brand name (<code>Panadol</code>, <code>Augmentin</code>, <code>Brufen</code>) or generic name (<code>Paracetamol</code>, <code>Ibuprofen</code>, <code>Metformin</code>).</p>
+            <p>Try searching by brand name (<code>Blokium</code>, <code>Concor</code>, <code>Risek</code>) or generic name (<code>Atenolol</code>, <code>Omeprazole</code>, <code>Rosuvastatin</code>).</p>
             <div class="quick-chips">
-                <a href="{{ url_for('medicine.search', q='panadol') }}" class="chip">Panadol</a>
-                <a href="{{ url_for('medicine.search', q='para') }}" class="chip">Paracetamol (para)</a>
-                <a href="{{ url_for('medicine.search', q='brufen') }}" class="chip">Brufen</a>
+                <a href="{{ url_for('medicine.search', q='blokium') }}" class="chip">Blokium</a>
+                <a href="{{ url_for('medicine.search', q='atenolol') }}" class="chip">Atenolol</a>
+                <a href="{{ url_for('medicine.search', q='crestor') }}" class="chip">Crestor</a>
             </div>
         </div>
     {% endif %}

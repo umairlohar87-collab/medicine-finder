@@ -76,7 +76,7 @@
         <div class="panel-header">
             <div>
                 <h2>Expiry Watchlist</h2>
-                <p class="panel-subtitle">Batches expired or expiring within 90 days.</p>
+                <p class="panel-subtitle">Batches expired or expiring within {{ expiry_days|default(30) }} days.</p>
             </div>
             <a href="{{ url_for('admin.expiry') }}" class="btn btn-outline btn-sm">Full Report</a>
         </div>

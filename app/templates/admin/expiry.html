@@ -6,14 +6,14 @@
     <div class="panel-header">
         <div>
             <h1>Batch Expiry Monitoring</h1>
-            <p class="panel-subtitle">Sorted by earliest expiry date. Batches within 90 days are flagged for proactive stock rotation.</p>
+            <p class="panel-subtitle">Sorted by earliest expiry date. Batches within {{ expiry_days|default(30) }} days are flagged for proactive stock rotation.</p>
         </div>
     </div>
 
     <div class="quick-chips filter-chips">
         <a href="{{ url_for('admin.expiry') }}" class="chip {% if status_filter == 'all' %}chip-active{% endif %}">All Batches</a>
         <a href="{{ url_for('admin.expiry', status='Expired') }}" class="chip {% if status_filter == 'Expired' %}chip-active{% endif %}">Expired</a>
-        <a href="{{ url_for('admin.expiry', status='Expiring Soon') }}" class="chip {% if status_filter == 'Expiring Soon' %}chip-active{% endif %}">Expiring Soon (&le;90d)</a>
+        <a href="{{ url_for('admin.expiry', status='Expiring Soon') }}" class="chip {% if status_filter == 'Expiring Soon' %}chip-active{% endif %}">Expiring Soon (&le;{{ expiry_days|default(30) }}d)</a>
         <a href="{{ url_for('admin.expiry', status='Valid') }}" class="chip {% if status_filter == 'Valid' %}chip-active{% endif %}">Valid</a>
     </div>
 
