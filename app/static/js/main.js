@@ -135,45 +135,60 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const revealTargets = [];
     document
-        .querySelectorAll(".detail-hero, .panel, .auth-card, .error-card")
+        .querySelectorAll(".detail-hero, .auth-card, .error-card")
         .forEach((el, idx) => {
-            el.style.setProperty("--reveal-delay", `${Math.min(idx * 65, 240)}ms`);
+            el.style.setProperty("--reveal-delay", `${Math.min(idx * 50, 150)}ms`);
             revealTargets.push(el);
         });
 
     document.querySelectorAll(".stats-grid .stat-card, .alternatives-grid .alt-card").forEach((el, idx) => {
-        el.style.setProperty("--reveal-delay", `${Math.min(idx * 80, 340)}ms`);
+        el.style.setProperty("--reveal-delay", `${Math.min(idx * 50, 200)}ms`);
         revealTargets.push(el);
     });
 
-    document.querySelectorAll(".data-table tbody tr").forEach((row, idx) => {
-        row.style.setProperty("--reveal-delay", `${Math.min(idx * 50, 320)}ms`);
-        revealTargets.push(row);
-    });
+    const isInOrAboveViewport = (el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.top < (window.innerHeight || document.documentElement.clientHeight);
+    };
+
+    const revealElement = (el) => {
+        el.classList.add("is-visible");
+        el.querySelectorAll("[data-count-up]").forEach(animateCounter);
+        if (el.hasAttribute("data-count-up")) {
+            animateCounter(el);
+        }
+    };
 
     if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver(
             (entries, obs) => {
                 entries.forEach((entry) => {
                     if (!entry.isIntersecting) return;
-                    entry.target.classList.add("is-visible");
-                    entry.target.querySelectorAll("[data-count-up]").forEach(animateCounter);
-                    if (entry.target.hasAttribute("data-count-up")) {
-                        animateCounter(entry.target);
-                    }
+                    revealElement(entry.target);
                     obs.unobserve(entry.target);
                 });
             },
-            { threshold: 0.06, rootMargin: "0px 0px -16px 0px" }
+            { threshold: 0, rootMargin: "0px" }
         );
 
         revealTargets.forEach((el) => {
-            el.classList.add("reveal");
-            observer.observe(el);
+            if (isInOrAboveViewport(el)) {
+                revealElement(el);
+            } else {
+                el.classList.add("reveal");
+                observer.observe(el);
+            }
         });
     } else {
-        revealTargets.forEach((el) => el.classList.add("is-visible"));
+        revealTargets.forEach(revealElement);
     }
+
+    // Ensure any KPI counters outside revealTargets still animate
+    document.querySelectorAll("[data-count-up]").forEach((el) => {
+        if (isInOrAboveViewport(el)) {
+            animateCounter(el);
+        }
+    });
 
     // 6. Flexible Live Table Filter
     document.querySelectorAll("[data-table-filter]").forEach((input) => {
